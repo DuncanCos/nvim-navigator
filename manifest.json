@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Bordure rouge",
+  "version": "1.0.0",
+  "description": "Ajoute une bordure rouge autour de la page.",
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["app.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
