@@ -10,20 +10,20 @@
     overlays = [];
   }
 
-function isSelectable(el) {
-  if (!el) return false;
-  const tag = el.tagName.toLowerCase();
-  if (tag === "script") return false;
-  if (tag === "div" && !el.textContent.trim() && el.children.length === 0) return false;
+  function isSelectable(el) {
+    if (!el) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === "script") return false;
+    if (tag === "div" && !el.textContent.trim() && el.children.length === 0)
+      return false;
 
-  const rect = el.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
 
-  // On bannit les éléments invisibles (width ou height = 0)
-  if (rect.width === 0 || rect.height === 0) return false;
+    // On bannit les éléments invisibles (width ou height = 0)
+    if (rect.width === 0 || rect.height === 0) return false;
 
-  return true;
-}
-
+    return true;
+  }
 
   function createOverlay(rect, color, border = true, alpha = 0.2) {
     const overlay = document.createElement("div");
@@ -40,49 +40,60 @@ function isSelectable(el) {
     overlays.push(overlay);
   }
 
-function highlightElement(el) {
-  clearOverlays();
-  if (!el) return;
+  function highlightElement(el) {
+    clearOverlays();
+    if (!el) return;
 
-  // Déterminer la couleur : spéciale si cliquable
-  const tag = el.tagName.toLowerCase();
-  let color;
-  if (tag === "button" || tag === "a" || tag === "input" || tag === "textarea") {
-    color = "lime"; // couleur spéciale cliquable
-  } else {
-    color = colors[colorIndex % colors.length];
-    colorIndex++;
+    // Déterminer la couleur : spéciale si cliquable
+    const tag = el.tagName.toLowerCase();
+    let color;
+    if (
+      tag === "button" ||
+      tag === "a" ||
+      tag === "input" ||
+      tag === "textarea"
+    ) {
+      color = "lime"; // couleur spéciale cliquable
+    } else {
+      color = colors[colorIndex % colors.length];
+      colorIndex++;
+    }
+
+    // Overlay sur élément courant
+    const rect = el.getBoundingClientRect();
+    createOverlay(rect, color, true);
+
+    // Frères semi-transparents
+    const siblings = el.parentElement
+      ? Array.from(el.parentElement.children)
+          .filter(isSelectable)
+          .filter((s) => s !== el)
+      : [];
+    siblings.forEach((s) =>
+      createOverlay(s.getBoundingClientRect(), color, false, 0.2)
+    );
+
+    // Console logs
+    const siblingTags = el.parentElement
+      ? Array.from(el.parentElement.children)
+          .map((s) =>
+            s === el ? `[${s.tagName.toLowerCase()}]` : s.tagName.toLowerCase()
+          )
+          .join(" | ")
+      : "";
+
+    console.clear();
+    console.log(`Niveau ${level}:`);
+    console.log(`Élément courant: <${el.tagName.toLowerCase()}>`);
+    if (el.id) console.log(`ID: ${el.id}`);
+    if (el.className) console.log(`Classes: ${el.className}`);
+    console.log(`Dimensions: ${el.offsetWidth} x ${el.offsetHeight}px`);
+    console.log(`Frères: ${siblingTags}`);
   }
-
-  // Overlay sur élément courant
-  const rect = el.getBoundingClientRect();
-  createOverlay(rect, color, true);
-
-  // Frères semi-transparents
-  const siblings = el.parentElement
-    ? Array.from(el.parentElement.children).filter(isSelectable).filter(s => s !== el)
-    : [];
-  siblings.forEach(s => createOverlay(s.getBoundingClientRect(), color, false, 0.2));
-
-  // Console logs
-  const siblingTags = el.parentElement
-    ? Array.from(el.parentElement.children)
-        .map(s => (s === el ? `[${s.tagName.toLowerCase()}]` : s.tagName.toLowerCase()))
-        .join(" | ")
-    : "";
-
-  console.clear();
-  console.log(`Niveau ${level}:`);
-  console.log(`Élément courant: <${el.tagName.toLowerCase()}>`);
-  if (el.id) console.log(`ID: ${el.id}`);
-  if (el.className) console.log(`Classes: ${el.className}`);
-  console.log(`Dimensions: ${el.offsetWidth} x ${el.offsetHeight}px`);
-  console.log(`Frères: ${siblingTags}`);
-}
-
 
   function selectChild(el) {
     if (!el) return null;
+    console.log(el.children, " ", isSelectable);
     const selectableChildren = Array.from(el.children).filter(isSelectable);
     if (selectableChildren.length === 0) return null;
     if (selectableChildren.length === 1) {
@@ -111,8 +122,51 @@ function highlightElement(el) {
     const rect = el.getBoundingClientRect();
     const buffer = 10; // petit espace pour ne pas coller l’élément au bord
     if (rect.top < buffer || rect.bottom > window.innerHeight - buffer) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  }
+
+  function universalClick(el) {
+    console.log(el);
+    if (!el) return false;
+
+    const event = new MouseEvent("click", {
+      view: window,
+      bubbles: true,
+      cancelable: true,
+    });
+
+    // Dispatch de l'événement sur l'élément
+    el.dispatchEvent(event);
+
+    const lien = el.querySelector("a");
+
+    if (lien) {
+      lien.click(); // simule le clic sur le lien
+      console.log("Lien cliqué :", lien.href);
+    } else {
+      console.log("Aucun lien trouvé dans cet élément.");
+    }
+
+    const button = el.querySelector("button");
+    if (button) {
+      button.click(); // simule le clic sur le lien
+      
+    } else {
+      console.log("Aucun lien trouvé dans cet élément.");
+    }
+
+
+    const input = el.querySelector("input");
+    if (input) {
+      input.click(); // simule le clic sur le lien
+     
+    } else {
+      console.log("Aucun lien trouvé dans cet élément.");
+    }
+
+
+    return true;
   }
 
   highlightElement(currentElement);
@@ -166,15 +220,17 @@ function highlightElement(el) {
           });
         }
         break;
-      case "Enter":
+      case ";":
         const tag = currentElement.tagName.toLowerCase();
-        if (tag === "button" || tag === "a") {
-          currentElement.click();
-        } else if (tag === "input" || tag === "textarea") {
+
+        if (tag === "input" || tag === "textarea") {
           currentElement.focus();
+        } else {
+          console.log("click");
+          universalClick(currentElement);
         }
         break;
-      case "r": // Ctrl + Alt + R → remonter au niveau 0
+      case "'": // Ctrl + Alt + R → remonter au niveau 0
         currentElement = document.body;
         level = 0;
         highlightElement(currentElement);
