@@ -2,7 +2,7 @@
   let currentElement = document.body;
   let level = 0;
   let colorIndex = 0;
-  const colors = ["red", "blue", "green", "orange", "purple", "cyan"];
+  const colors = ["red"];
   let overlays = [];
 
   function clearOverlays() {
@@ -122,7 +122,7 @@
     const rect = el.getBoundingClientRect();
     const buffer = 10; // petit espace pour ne pas coller l’élément au bord
     if (rect.top < buffer || rect.bottom > window.innerHeight - buffer) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -183,7 +183,7 @@
           highlightElement(currentElement);
           currentElement.scrollIntoView({
             behavior: "smooth",
-            block: "center",
+            block: "nearest",
           });
         }
         break;
@@ -194,7 +194,7 @@
           highlightElement(currentElement);
           currentElement.scrollIntoView({
             behavior: "smooth",
-            block: "center",
+            block: "nearest",
           });
         }
         break;
@@ -205,7 +205,7 @@
           highlightElement(currentElement);
           currentElement.scrollIntoView({
             behavior: "smooth",
-            block: "center",
+            block: "nearest",
           });
         }
         break;
@@ -216,7 +216,7 @@
           highlightElement(currentElement);
           currentElement.scrollIntoView({
             behavior: "smooth",
-            block: "center",
+            block: "nearest",
           });
         }
         break;
@@ -234,7 +234,7 @@
         currentElement = document.body;
         level = 0;
         highlightElement(currentElement);
-        currentElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        currentElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
         break;
     }
   });
